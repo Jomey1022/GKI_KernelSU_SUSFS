@@ -200,11 +200,6 @@ jobs:
           python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" \
             "${{ github.workspace }}/.github/fragments/disable-susfs-for-sukisu-ultra-without-susfs-feature.fragment" \
             --dest wild_defconfig.fragment --label disable-susfs-for-sukisu-ultra-without-susfs-feature
-      - name: Single manager for SukiSU-Ultra (trim cert table)
-        if: inputs.root_flavor == 'sukisu-ultra'
-        uses: ./.github/actions/single-manager-for-sukisu-ultra-trim-cert-table
-        with:
-          root_flavor: ${{ inputs.root_flavor }}
       - name: Single manager for FinaSU (dynamic manager off)
         if: inputs.root_flavor == 'finasu'
         shell: bash
