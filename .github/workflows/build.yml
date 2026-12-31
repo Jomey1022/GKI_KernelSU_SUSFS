@@ -375,8 +375,14 @@ jobs:
           path: patch-rejects/
           if-no-files-found: ignore
           compression-level: 9
-asflags-y += -g
-" >> "$f"
+      - name: Add debug info to SukiSU preinit blob.S
+        if: inputs.root_flavor == 'sukisu-ultra'
+        shell: bash
+        run: |
+          for f in "${{ github.workspace }}/kernel/SukiSU-Ultra/kernel/Kbuild" "${{ github.workspace }}/kernel/common/drivers/kernelsu/Kbuild"; do
+            if [ -f "$f" ] && ! grep -q '^asflags-y += -g$' "$f"; then
+              echo '' >> "$f"
+              echo 'asflags-y += -g' >> "$f"
               echo "patched $f"
             fi
           done
