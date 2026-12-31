@@ -375,28 +375,22 @@ jobs:
           path: patch-rejects/
           if-no-files-found: ignore
           compression-level: 9
-      - name: Add debug info to SukiSU preinit blob.S
-        if: inputs.root_flavor == 'sukisu-ultra'
-        shell: bash
-        run: |
-          for f in "${{ github.workspace }}/kernel/SukiSU-Ultra/kernel/Kbuild" "${{ github.workspace }}/kernel/common/drivers/kernelsu/Kbuild"; do
-            if [ -f "$f" ] && ! grep -q '^asflags-y += -g$' "$f"; then
-              echo '' >> "$f"
-              echo 'asflags-y += -g' >> "$f"
-              echo "patched $f"
-            fi
-          done
-      - name: Enable thin LTO for non-LTO GKI builds (6.12)
+      - name: Print SukiSU init.o compile flags
         if: inputs.root_flavor == 'sukisu-ultra' && inputs.version == 'android16-6.12'
         shell: bash
-        working-directory: ${{ github.workspace }}/kernel/common
         run: |
-          frag=arch/arm64/configs/gki_defconfig
-          if ! grep -q '^CONFIG_LTO_CLANG=y$' "$frag"; then
-            printf 'CONFIG_LTO_CLANG=y\nCONFIG_LTO_CLANG_THIN=y\n' >> "$frag"
-            echo 'added thin LTO to gki_defconfig'
-          fi
-          grep -n -E '^CONFIG_LTO|^# CONFIG_LTO' "$frag" || true
+          f="${{ github.workspace }}/kernel/SukiSU-Ultra/kernel/Kbuild"
+          cat >> "$f" <<'KSUDBG'
+          $(info KSUDBG CONFIG_DEBUG_INFO=$(CONFIG_DEBUG_INFO) DWARF5=$(CONFIG_DEBUG_INFO_DWARF5) GENDWARFKSYMS=$(CONFIG_GENDWARFKSYMS) MODVERSIONS=$(CONFIG_MODVERSIONS) LTO=$(CONFIG_LTO))
+          $(info KSUDBG KBUILD_CFLAGS=$(KBUILD_CFLAGS))
+          $(info KSUDBG ccflags-y=$(ccflags-y))
+          $(info KSUDBG CFLAGS_core/init.o=$(CFLAGS_core/init.o))
+          $(info KSUDBG CFLAGS_REMOVE_core/init.o=$(CFLAGS_REMOVE_core/init.o))
+          $(info KSUDBG cmd_cc_o_c=$(cmd_cc_o_c))
+          $(info KSUDBG rule_cc_o_c=$(rule_cc_o_c))
+          $(info KSUDBG cmd_gen_symversions_c=$(cmd_gen_symversions_c))
+          KSUDBG
+          tail -12 "$f"
       - name: Strip KALLSYMS_ALL from defconfig and config fragment
         if: inputs.root_flavor == 'sukisu-ultra'
         shell: bash
