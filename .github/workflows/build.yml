@@ -386,6 +386,17 @@ jobs:
               echo "patched $f"
             fi
           done
+      - name: Enable thin LTO for non-LTO GKI builds (6.12)
+        if: inputs.root_flavor == 'sukisu-ultra' && inputs.version == 'android16-6.12'
+        shell: bash
+        working-directory: ${{ github.workspace }}/kernel/common
+        run: |
+          frag=arch/arm64/configs/gki_defconfig
+          if ! grep -q '^CONFIG_LTO_CLANG=y$' "$frag"; then
+            printf 'CONFIG_LTO_CLANG=y\nCONFIG_LTO_CLANG_THIN=y\n' >> "$frag"
+            echo 'added thin LTO to gki_defconfig'
+          fi
+          grep -n -E '^CONFIG_LTO|^# CONFIG_LTO' "$frag" || true
       - name: Strip KALLSYMS_ALL from defconfig and config fragment
         if: inputs.root_flavor == 'sukisu-ultra'
         shell: bash
