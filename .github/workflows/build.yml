@@ -377,6 +377,13 @@ jobs:
           compression-level: 9
 
 " " ") (selected by SukiSU Kconfig)"
+      - name: Strip KALLSYMS_ALL from defconfig and config fragment
+        if: inputs.root_flavor == 'sukisu-ultra'
+        shell: bash
+        working-directory: ${{ github.workspace }}/kernel/common
+        run: |
+          sed -i "/^CONFIG_KALLSYMS_ALL=y$/d" arch/arm64/configs/gki_defconfig wild_defconfig.fragment
+          grep -c KALLSYMS_ALL arch/arm64/configs/gki_defconfig wild_defconfig.fragment || true
       - name: Apply Kernel Bypass Hack
         if: ${{ inputs.allow_version_mismatch == 'true' }}
         uses: ./.github/actions/bypass-kernel
