@@ -381,8 +381,9 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}/kernel/common
         run: |
-          sed -i "/^CONFIG_KALLSYMS_ALL=y$/d" arch/arm64/configs/gki_defconfig
-          echo "removed CONFIG_KALLSYMS_ALL=y from gki_defconfig (selected by SukiSU Kconfig)"
+          sed -i "/^CONFIG_KALLSYMS_ALL=y$/d" arch/arm64/configs/gki_defconfig wild_defconfig.fragment
+          echo "KALLSYMS_ALL lines left in defconfig/fragment: $(grep -c KALLSYMS_ALL arch/arm64/configs/gki_defconfig wild_defconfig.fragment | tr "
+" " ") (selected by SukiSU Kconfig)"
       - name: Apply Kernel Bypass Hack
         if: ${{ inputs.allow_version_mismatch == 'true' }}
         uses: ./.github/actions/bypass-kernel
