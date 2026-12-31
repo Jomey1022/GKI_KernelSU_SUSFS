@@ -261,7 +261,7 @@ jobs:
           # Number"). The repo's default branch (main) is used only for
           # SUSFS-off builds, which resolve it at run time rather than from this
           # pin.
-          PIN_SUKISU_ULTRA="1c7a221d1b6fe8bc673376c7591b9b4cacf769e9"
+          PIN_SUKISU_ULTRA="c776d8abddc2e67a4cfed5f2b6acff0f6869ada1"
           # FinaSU: susfs-integrated fork of the tiann restructure; master tip
           # b044a462 (2026-12-29, "manager: Respect custom fonts in COUI top app
           # bars").
