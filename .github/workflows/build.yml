@@ -375,8 +375,6 @@ jobs:
           path: patch-rejects/
           if-no-files-found: ignore
           compression-level: 9
-
-" " ") (selected by SukiSU Kconfig)"
       - name: Strip KALLSYMS_ALL from defconfig and config fragment
         if: inputs.root_flavor == 'sukisu-ultra'
         shell: bash
