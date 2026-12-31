@@ -381,10 +381,8 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}/kernel/common
         run: |
-          if ! grep -q "^config KALLSYMS_ALL$" init/Kconfig; then
-            sed -i "/^CONFIG_KALLSYMS_ALL=y$/d" arch/arm64/configs/gki_defconfig
-            echo "removed CONFIG_KALLSYMS_ALL=y (symbol not in init/Kconfig)"
-          fi
+          sed -i "/^CONFIG_KALLSYMS_ALL=y$/d" arch/arm64/configs/gki_defconfig
+          echo "removed CONFIG_KALLSYMS_ALL=y from gki_defconfig (selected by SukiSU Kconfig)"
       - name: Apply Kernel Bypass Hack
         if: ${{ inputs.allow_version_mismatch == 'true' }}
         uses: ./.github/actions/bypass-kernel
