@@ -353,19 +353,27 @@ jobs:
           brand_name: ${{ inputs.brand_name }}
           keep_kmi: ${{ inputs.keep_kmi }}
 
-      - name: Pin kernel release for system_dlkm vermagic (android16-6.12)
-        if: inputs.root_flavor == 'sukisu-ultra' && inputs.version == 'android16-6.12'
+      - name: Pin kernel release (stock format) and SukiSU signature (@Jomey)
+        if: inputs.root_flavor == 'sukisu-ultra'
         shell: bash
         working-directory: ${{ github.workspace }}/kernel/common
         run: |
-          # The device loads /system_dlkm/lib/modules/* only if modprobe accepts the first
-          # module; modprobe checks vermagic against `uname -r`. Those modules expect
-          # '6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k'. The branding step makes
-          # setlocalversion print the whole release (e.g. 6.12.69-android16-Wild, no -4k),
-          # so replace its last line with the full vendor release string instead.
+          # Release strings in the device's stock format.
+          #  - android16-6.12 (Xiaomi 17 Ultra): /system_dlkm modules are gated on this exact
+          #    string (modprobe checks vermagic), so it must match the OEM value.
+          #  - android15-6.6 (Xiaomi 15 Pro): not gated, matched to the stock format only.
+          case "${{ inputs.version }}" in
+            android16-6.12) REL="6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k" ;;
+            android15-6.6)  REL="6.6.166-android15-8-g560b5a4e0cc5-ab10015563-4k" ;;
+            *) echo "unsupported version for release pin" >&2; exit 1 ;;
+          esac
+          # The branding step makes setlocalversion print the whole release; replace its last line.
           sed -i '$d' scripts/setlocalversion
-          printf 'echo "%s"\n' "6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k" >> scripts/setlocalversion
-          echo "setlocalversion -> $(sh scripts/setlocalversion)"
+          printf 'echo "%s"\n' "$REL" >> scripts/setlocalversion
+          echo "release -> $(sh scripts/setlocalversion)"
+          # SukiSU composes KSU_VERSION_FULL as v<tag>-<sha>@$(KSU_BUILD_REF); export it for the build.
+          echo "KSU_BUILD_REF=Jomey" >> "$GITHUB_ENV"
+          echo "KSU_BUILD_REF -> Jomey"
       - name: Remove Protected Exports
         # 6.12 and 6.18 keep the GKI protected lists so the kernel refuses what
         # stock refuses; their modules verify through the ROM certificates that
