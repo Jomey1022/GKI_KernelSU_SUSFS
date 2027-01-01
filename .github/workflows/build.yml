@@ -353,6 +353,19 @@ jobs:
           brand_name: ${{ inputs.brand_name }}
           keep_kmi: ${{ inputs.keep_kmi }}
 
+      - name: Pin kernel release for system_dlkm vermagic (android16-6.12)
+        if: inputs.root_flavor == 'sukisu-ultra' && inputs.version == 'android16-6.12'
+        shell: bash
+        working-directory: ${{ github.workspace }}/kernel/common
+        run: |
+          # The device loads /system_dlkm/lib/modules/* only if modprobe accepts the first
+          # module; modprobe checks vermagic against `uname -r`. Those modules expect
+          # '6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k'. The branding step makes
+          # setlocalversion print the whole release (e.g. 6.12.69-android16-Wild, no -4k),
+          # so replace its last line with the full vendor release string instead.
+          sed -i '$d' scripts/setlocalversion
+          printf 'echo "%s"\n' "6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k" >> scripts/setlocalversion
+          echo "setlocalversion -> $(sh scripts/setlocalversion)"
       - name: Remove Protected Exports
         # 6.12 and 6.18 keep the GKI protected lists so the kernel refuses what
         # stock refuses; their modules verify through the ROM certificates that
