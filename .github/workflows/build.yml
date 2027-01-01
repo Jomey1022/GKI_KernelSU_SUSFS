@@ -375,22 +375,15 @@ jobs:
           path: patch-rejects/
           if-no-files-found: ignore
           compression-level: 9
-      - name: Print SukiSU init.o compile flags
+      - name: Keep debug info in SukiSU objects (non-LTO GKI builds)
         if: inputs.root_flavor == 'sukisu-ultra' && inputs.version == 'android16-6.12'
         shell: bash
         run: |
-          f="${{ github.workspace }}/kernel/SukiSU-Ultra/kernel/Kbuild"
-          cat >> "$f" <<'KSUDBG'
-          $(info KSUDBG CONFIG_DEBUG_INFO=$(CONFIG_DEBUG_INFO) DWARF5=$(CONFIG_DEBUG_INFO_DWARF5) GENDWARFKSYMS=$(CONFIG_GENDWARFKSYMS) MODVERSIONS=$(CONFIG_MODVERSIONS) LTO=$(CONFIG_LTO))
-          $(info KSUDBG KBUILD_CFLAGS=$(KBUILD_CFLAGS))
-          $(info KSUDBG ccflags-y=$(ccflags-y))
-          $(info KSUDBG CFLAGS_core/init.o=$(CFLAGS_core/init.o))
-          $(info KSUDBG CFLAGS_REMOVE_core/init.o=$(CFLAGS_REMOVE_core/init.o))
-          $(info KSUDBG cmd_cc_o_c=$(cmd_cc_o_c))
-          $(info KSUDBG rule_cc_o_c=$(rule_cc_o_c))
-          $(info KSUDBG cmd_gen_symversions_c=$(cmd_gen_symversions_c))
-          KSUDBG
-          tail -12 "$f"
+          f="${{ github.workspace }}/kernel/SukiSU-Ultra/kernel/kbuild-config/cflags.mk"
+          # SukiSU strips debug info in non-debug builds (-g0); non-LTO GKI builds run
+          # gendwarfksyms on every object and fail with 'no debugging information'.
+          sed -i 's/CFLAGS_core\/init.o += -g0 /CFLAGS_core\/init.o += /' "$f"
+          grep -n 'fno-unwind-tables' "$f"
       - name: Strip KALLSYMS_ALL from defconfig and config fragment
         if: inputs.root_flavor == 'sukisu-ultra'
         shell: bash
