@@ -397,6 +397,27 @@ jobs:
           # gendwarfksyms on every object and fail with 'no debugging information'.
           sed -i 's/CFLAGS_core\/init.o += -g0 /CFLAGS_core\/init.o += /' "$f"
           grep -n 'fno-unwind-tables' "$f"
+      - name: Disable module signature protection (android16-6.12)
+        if: inputs.root_flavor == 'sukisu-ultra' && inputs.version == 'android16-6.12'
+        shell: bash
+        working-directory: ${{ github.workspace }}/kernel/common
+        run: |
+          # CONFIG_MODULE_SIG_PROTECT refuses symbols exported by modules that are not
+          # signed by a key in SYSTEM_TRUSTED_KEYS. The device's /system_dlkm modules
+          # (rfkill, bluetooth, ...) are signed with its own OEM key, so the kernel logs
+          # 'rfkill: exports protected symbol rfkill_alloc' and Wi-Fi/BT/audio never come up.
+          # The stock kernel has no CONFIG_MODULE_SIG_PROTECT at all: restore that state.
+          # All of these live in wild_defconfig.fragment (appended by earlier steps), not in
+          # gki_defconfig, so the config checker never sees them as unexpected symbols.
+          wf=wild_defconfig.fragment
+          frag=arch/arm64/configs/gki_defconfig
+          sed -i '/^CONFIG_MODULE_SIG_PROTECT=/d; /^# CONFIG_MODULE_SIG_PROTECT is not set/d' "$wf" "$frag"
+          sed -i '/^CONFIG_SYSTEM_TRUSTED_KEYS=/d' "$wf" "$frag"
+          printf '# CONFIG_MODULE_SIG_PROTECT is not set\n' >> "$wf"
+          printf 'CONFIG_MODULE_SIG_PROTECT_LIST=""\n' >> "$wf"
+          printf 'CONFIG_SYSTEM_TRUSTED_KEYS=""\n' >> "$wf"
+          echo '--- fragment lines after edit ---'
+          grep -n -E 'CONFIG_(MODULE_SIG_PROTECT|SYSTEM_TRUSTED_KEYS)' "$wf" || true
       - name: Strip KALLSYMS_ALL from defconfig and config fragment
         if: inputs.root_flavor == 'sukisu-ultra'
         shell: bash
